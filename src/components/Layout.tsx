@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { PROFESSOR_PROFILE } from '../data/portfolioData';
 import { useTheme } from '../context/ThemeContext';
@@ -68,6 +68,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowBackToTop(window.scrollY > 320);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: shouldReduceMotion ? 'auto' : 'smooth',
+    });
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1C1917] dark:bg-[#111012] dark:text-[#F3EFEA] transition-colors duration-300">
@@ -266,12 +284,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </div>
 
               <div className="space-y-2 pt-2 border-t border-white/10">
-                <p className="text-xs font-mono tracking-wider text-[#A8A29E]">
-                  Website Developed By
-                </p>
-                <p className="text-sm text-white font-medium leading-relaxed">
-                  Parth Shahare · Sonakshi Nazarkar · Parineeta Meshram
-                </p>
+                <a
+                  href="https://www.dypcoei.edu.in/incubation-centre/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm text-white hover:text-[#E88D97] font-medium transition-colors underline underline-offset-4"
+                >
+                  <span>Designed by Incubation Center, DYPCOEI</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </a>
               </div>
             </div>
           </div>
@@ -297,6 +318,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </footer>
+
+      {/* Functional Back to Top Button */}
+      <AnimatePresence>
+        {showBackToTop && (
+          <motion.button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Back to Top"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
+            className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-3.5 py-2.5 bg-[#181619]/95 hover:bg-[#8B1E32] text-[#F5F2EB] hover:text-white border border-white/20 hover:border-[#C83E4D] rounded-sm shadow-lg backdrop-blur-sm text-xs font-mono tracking-wider transition-colors duration-200 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D]"
+          >
+            <ArrowUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Back to Top</span>
+          </motion.button>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
